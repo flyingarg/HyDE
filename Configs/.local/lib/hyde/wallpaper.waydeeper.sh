@@ -3,21 +3,8 @@
 scrDir="$(dirname "$(realpath "$0")")"
 source "$scrDir/globalcontrol.sh"
 
-lockDir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hyde"
-mkdir -p "$lockDir"
-lockFile="$lockDir/$(basename "$0").lock"
-
-if ! ( set -o noclobber; : > "$lockFile" ) 2>/dev/null; then
-    cat << EOF
-
-Error: Another instance of $(basename "$0") is running.
-If you are sure that no other instance is running, remove the lock file:
-    $lockFile
-EOF
-    exit 1
-fi
-touch "$lockFile"
-trap 'rm -f "${lockFile}"' EXIT
+wallpaper_acquire_lock 30
+trap 'flock -u "$WALLPAPER_LOCK_FD"' EXIT
 
 selected_wall="${1:-"$HYDE_CACHE_HOME/wall.set"}"
 selected_wall="$(readlink -f "$selected_wall")"
@@ -101,11 +88,16 @@ fi
 
 # Set wallpaper on all monitors (waydeeper handles multi-monitor by default)
 print_log -sec "wallpaper" -stat "apply" "$selected_wall"
-"${waydeeper_args[@]}" &
+timeout 60 "${waydeeper_args[@]}"
+set_status=$?
 
 # Start daemon if not already running
 if ! pgrep -f "waydeeper daemon" &>/dev/null; then
     print_log -sec "wallpaper" -stat "starting waydeeper daemon"
-    waydeeper daemon &
+    # Detached from our stdio: a daemon holding the caller's stdout keeps a
+    # "$(wallpaper.sh ...)" capture open forever, which froze the installer (#2156).
+    waydeeper daemon </dev/null &>/dev/null &
     disown
 fi
+
+exit "$set_status"

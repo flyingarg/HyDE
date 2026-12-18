@@ -61,7 +61,7 @@ Cava visualizer configuration.
 
 ### [cava.hyprlock]
 
-'cava.sh hyprlock' configuration.
+'hyde-shell cava hyprlock' configuration.
 
 | Key | Description | Default |
 | --- | ----------- | ------- |
@@ -73,7 +73,7 @@ Cava visualizer configuration.
 
 ### [cava.stdout]
 
-'cava.sh stdout' configuration.
+'hyde-shell cava stdout' configuration.
 
 | Key | Description | Default |
 | --- | ----------- | ------- |
@@ -85,7 +85,7 @@ Cava visualizer configuration.
 
 ### [cava.waybar]
 
-'cava.sh waybar' configuration.
+'hyde-shell cava waybar' configuration.
 
 | Key | Description | Default |
 | --- | ----------- | ------- |
@@ -229,6 +229,7 @@ Notification script configuration.
 | --- | ----------- | ------- |
 | font | Font for notifications. | mononoki Nerd Font |
 | font_size | Font size for notifications. | 10 |
+| position | Position of notification popups (dunst and swaync): top-left, top-center, top-right, center-left, center, center-right, bottom-left, bottom-center, bottom-right. | top-right |
 
 ### [qt5]
 
@@ -262,7 +263,7 @@ Global rofi configuration.
 
 ### [rofi.animation]
 
-'animation.sh select' configuration.
+'hyde-shell animations --select' configuration.
 
 | Key | Description | Default |
 | --- | ----------- | ------- |
@@ -308,7 +309,7 @@ glyph-picker.sh configuration.
 
 ### [rofi.hyprlock]
 
-'hyde-shell hyprlock select' configuration.
+'hyde-shell hyprlock --select' configuration.
 
 | Key | Description | Default |
 | --- | ----------- | ------- |

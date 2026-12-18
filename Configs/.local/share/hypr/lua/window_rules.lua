@@ -23,12 +23,10 @@ local floating =
       "qt6ct",
       "qt[56]ct",
       "nwg-(look|displays)",
-      "org\\.kde\\.ark",
       "org\\.pulseaudio\\.pavucontrol",
       "nm-(applet|connection-editor)",
       "hyprpolkitagent",
       "console-dropdown",
-      "org\\.kde\\.dolphin",
       ".*dialog.*",
       "[Xx]dg-desktop-portal-gtk",
       "org\\.freedesktop\\.impl\\.portal\\.desktop\\.(hyprland|gtk)"
@@ -50,7 +48,8 @@ local floating =
       "Open File",
       "Volume Control",
       "Save As.*",
-      "File Already Exists — Dolphin"
+      "File Already Exists — Dolphin",
+      "Properties for.*"
     }
   }
 )
@@ -87,13 +86,6 @@ local modals =
 )
 
 
--- filemanagers
-hl.window_rule({
-	name = "filemanagers-fullscreen",
-	match = { class = "^(.*dolphin.*)$|^(.*pcmanfm-qt.*)$|^(.*nemo.*)$|^(.*ark.*)$|.*Nautilus.*" },
-	opaque = true,
-	float = false,
-})
 
 
 
@@ -131,7 +123,8 @@ hl.window_rule(
     float = true,
     move = "(monitor_w*0.73) (monitor_h*0.72)",
     size = "(monitor_w*0.25) (monitor_h*0.25)",
-    pin = true
+    pin = true,
+	opacity = "1.0"
   }
 )
 
@@ -163,6 +156,8 @@ hl.window_rule(
     no_focus = true,
     no_anim = true,
     no_blur = true,
+    no_wobble = true,
+    no_shadow = true,
     no_follow_mouse = true,
     max_size = {1, 1},
     opacity = 0.0,
@@ -170,3 +165,27 @@ hl.window_rule(
     workspace = "special:xwayland_video_bridge silent"
   }
 )
+
+-- Pyprland tags scratchpad windows `pypr_noanim` while teleporting them off-screen on hide.
+-- It registers this no_anim rule itself via `hyprctl eval`, but rules added at runtime do
+-- not survive `hyprctl reload`, so declare it here. See hyprland-community/pyprland#221.
+hl.window_rule(
+  {
+    name = "pypr_noanim",
+    match = {
+      tag = "pypr_noanim"
+    },
+    no_anim = true
+  }
+)
+
+-- filemanagers
+-- No `float = false` here (#2211): as the last rule it won over every file-manager
+-- window, so dialogs (Properties, Copying, ...) tiled despite the title rules above.
+-- Main windows tile by default; Dolphin and Ark are deliberately not in `floating.class`.
+hl.window_rule({
+	name = "filemanagers-fullscreen",
+	-- Exact app ids: the old `.*ark.*` / `.*dolphin.*` also caught darktable, dolphin-emu, ...
+	match = { class = "^((org\\.kde\\.)?dolphin|pcmanfm-qt|[Nn]emo|(org\\.kde\\.)?ark|(org\\.gnome\\.)?[Nn]autilus)$" },
+	opaque = true,
+})
